@@ -2,6 +2,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' show ThemeMode;
@@ -22,6 +23,7 @@ import 'controllers/learned_driver.dart';
 import 'controllers/registry.dart' as registry;
 import 'controllers/simple_drivers.dart';
 import 'controllers/steering_drivers.dart';
+import 'full_backup.dart';
 import 'gestures.dart';
 import 'i18n.dart';
 import 'keymap.dart';
@@ -45,6 +47,7 @@ import 'sensors/bike_sensor.dart';
 import 'sensors/headwind.dart';
 import 'sensors/heart_rate.dart';
 import 'sensors/incline.dart';
+import 'settings_transfer.dart';
 import 'trainer/ftms.dart' show BikeData;
 import 'trainer/gears.dart';
 import 'trainer/proxy.dart';
@@ -1976,6 +1979,94 @@ class AppState extends ChangeNotifier {
     } catch (_) {}
   }
 
+  // ---------- Sauvegarde automatique ----------
+
+  static const _backupChannel = MethodChannel('shiftlink/backup');
+  bool _backingUp = false;
+
+  /// Copie automatique dans Téléchargements/ShiftLink (activée par défaut).
+  bool get autoBackup => prefs?.getBool('autoBackup') ?? true;
+  Future<void> setAutoBackup(bool v) async {
+    await prefs?.setBool('autoBackup', v);
+    notifyListeners();
+    if (v) unawaited(backupNow(force: true));
+  }
+
+  /// Dernière copie réussie dans Téléchargements/ShiftLink.
+  DateTime? get lastBackupAt {
+    final ms = prefs?.getInt('backupAt');
+    return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms);
+  }
+
+  /// Construit la sauvegarde complète (réglages, cyclistes, séances, parcours, sorties).
+  Future<(List<int>, String)> buildBackup() async {
+    final p = prefs!;
+    final values = <String, Object>{
+      for (final k in p.getKeys())
+        if (p.get(k) != null) k: p.get(k)!,
+    };
+    final docs = (await getApplicationDocumentsDirectory()).path;
+    final v = prefs?.getString('seenVersion') ?? '';
+    return Isolate.run(() => FullBackup.build(values, docs, appVersion: v));
+  }
+
+  /// Écrit la sauvegarde dans Téléchargements/ShiftLink si quelque chose a changé depuis la
+  /// dernière ([force] : même sans changement, et même si la copie automatique est coupée).
+  Future<bool> backupNow({bool force = false}) async {
+    if (demo || !Platform.isAndroid || prefs == null || _backingUp) return false;
+    if (!force && !autoBackup) return false;
+    _backingUp = true;
+    File? tmp;
+    try {
+      final (bytes, hash) = await buildBackup();
+      final previous = prefs?.getString('backupUri');
+      if (!force && previous != null && prefs?.getString('backupHash') == hash) return true;
+      tmp = File('${(await getTemporaryDirectory()).path}/${FullBackup.fileName}');
+      await tmp.writeAsBytes(bytes, flush: true);
+      Future<String?> save() => _backupChannel.invokeMethod<String>('save', {
+        'path': tmp!.path,
+        'name': FullBackup.fileName,
+        'uri': previous,
+      });
+      var uri = await save();
+      // Android 8 et 9 : il faut la permission de stockage.
+      if (uri == null && force && await Permission.storage.request().isGranted) uri = await save();
+      if (uri == null) return false;
+      await prefs?.setString('backupUri', uri);
+      await prefs?.setString('backupHash', hash);
+      await prefs?.setInt('backupAt', DateTime.now().millisecondsSinceEpoch);
+      notifyListeners();
+      return true;
+    } catch (e) {
+      log('Sauvegarde impossible : $e');
+      return false;
+    } finally {
+      _backingUp = false;
+      try {
+        await tmp?.delete();
+      } catch (_) {}
+    }
+  }
+
+  /// Remet tout ce que contient [c] : réglages, cyclistes, séances, parcours et sorties.
+  Future<void> restoreBackup(BackupContent c) async {
+    final p = prefs!;
+    await SettingsTransfer.apply(p, c.settings);
+    final docs = (await getApplicationDocumentsDirectory()).path;
+    FullBackup.writeFiles(c, docs);
+    // La prochaine copie automatique repartira de ces données.
+    await p.remove('backupHash');
+    await reloadSettings();
+    await loadRoutes();
+    unawaited(refreshWeeklyWidget());
+    log(tr('Sauvegarde restaurée'));
+    if (onboarded && !demo && await askPermissions()) {
+      await startKeepAlive();
+      unawaited(controllers.scan());
+    }
+    notifyListeners();
+  }
+
   Future<void> finishOnboarding() async {
     await prefs?.remove('onboardingStep');
     await prefs?.remove('onboardingReplay');
@@ -2074,7 +2165,12 @@ class AppState extends ChangeNotifier {
     proxy.trainer.ownAddresses = ips.toSet();
     await taps.refresh();
     unawaited(refreshHealthConnect());
+    beforeInstall = () async {
+      await backupNow(force: true);
+    };
     _lifecycle = AppLifecycleListener(
+      // ShiftLink passe en arrière-plan : copie de sécurité si quelque chose a changé.
+      onPause: () => unawaited(backupNow()),
       onResume: () {
         taps.refresh();
         // Health Connect a pu être installée entre-temps.
@@ -2094,9 +2190,14 @@ class AppState extends ChangeNotifier {
     await _pushCaptureKeys(force: true);
     addListener(_pushCaptureKeys);
     _applyPhoneSteering();
+    // Copie de sécurité au lancement, puis toutes les 15 minutes (une sortie enregistrée
+    // pendant que MyWhoosh est à l'écran y entre aussi).
+    unawaited(Future.delayed(const Duration(seconds: 30), backupNow));
+    var ticks = 0;
     _watchdog = Timer.periodic(const Duration(seconds: 20), (_) {
       _checkSleep();
       _autoRide();
+      if (++ticks % 45 == 0) unawaited(backupNow());
     });
     proxy.data.addListener(_autoShiftTick);
     _hudListener = Listenable.merge([healthListenable, lastFired]);

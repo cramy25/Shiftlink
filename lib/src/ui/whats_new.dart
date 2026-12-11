@@ -7,6 +7,17 @@ import '../net/update_check.dart';
 /// Nouveautés par version, la plus récente en premier.
 List<(String, List<(IconData, String)>)> whatsNew() => [
   (
+    '2.29',
+    [
+      (
+        Icons.backup_rounded,
+        tr(
+          'Sauvegarde automatique de tout (réglages, cyclistes, séances, parcours, sorties) dans Téléchargements/ShiftLink. Après une réinstallation, « Restaurer ma sauvegarde » remet tout d’un coup.',
+        ),
+      ),
+    ],
+  ),
+  (
     '2.28',
     [
       (
