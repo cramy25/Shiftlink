@@ -9,7 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Dépôt GitHub où sont publiés les APK (« propriétaire/nom »). Vide : vérification masquée.
-const updateRepo = 'alixdevapp/Shiftlink';
+const updateRepo = 'cramy25/Shiftlink';
 
 class UpdateInfo {
   /// Version proposée, sans le « v » (ex. 2.13.0).
