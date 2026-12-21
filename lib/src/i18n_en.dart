@@ -499,6 +499,14 @@ const Map<String, String> en = {
   'Encore une étape': 'One more step',
   'Encore {0} étapes': '{0} more steps',
   'Me montrer comment': 'Show me how',
+  'Je roule en ERG dans {0}':
+      'I\'m riding in ERG in {0}',
+  '+ et − montent ou baissent l’intensité':
+      '+ and − raise or lower the intensity',
+  'À allumer pendant une séance ERG : + et − changeront l’intensité au lieu des vitesses':
+      'Turn on during an ERG workout: + and − will change the intensity instead of the gears',
+  'MyWhoosh en ERG (connexion OpenBikeControl) : allume « Je roule en ERG » sur l’écran Rouler, et + et − de la manette changent l’intensité au lieu des vitesses.':
+      'MyWhoosh in ERG (OpenBikeControl connection): turn on "I\'m riding in ERG" on the Ride screen, and the controller\'s + and − change the intensity instead of the gears.',
   'Vitesses virtuelles ShiftLink': 'ShiftLink virtual gears',
   'Régler les vitesses': 'Set up gears',
   'ERG : l’appli impose des watts, tes vitesses ne changent pas l’effort.':
@@ -1884,4 +1892,10 @@ const Map<String, String> en = {
   'Tu as déjà utilisé ShiftLink ? Ta sauvegarde est dans Téléchargements/ShiftLink.': 'Used ShiftLink before? Your backup is in Downloads/ShiftLink.',
   '{0} réglages, {1} cyclistes, {2} parcours et {3} sorties. Ils remplacent ceux de ce téléphone.': '{0} settings, {1} riders, {2} routes and {3} rides. They replace the ones on this phone.',
   'À l’instant': 'Just now',
+  'Pas des actions « Ventilateur + / − »': 'Step of the “Fan + / −” actions',
+  'Pile du capteur faible : {0} %': 'Sensor battery low: {0} %',
+  'Pile du capteur faible': 'Sensor battery low',
+  'pile {0} %': 'battery {0} %',
+  'Ventilateur KICKR Headwind : choisis le pas des actions « Ventilateur + / − » (5, 10 ou 25 %) dans l’onglet Appareils.': 'KICKR Headwind fan: choose the step of the “Fan + / −” actions (5, 10 or 25 %) in the Devices tab.',
+  'Pile des capteurs : la ceinture cardio et les capteurs de cadence et de puissance affichent leur pile, et ShiftLink te prévient quand elle devient faible.': 'Sensor batteries: the heart rate strap and the cadence and power sensors show their battery, and ShiftLink warns you when it gets low.',
 };

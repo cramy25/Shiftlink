@@ -503,6 +503,14 @@ const Map<String, String> pl = {
   'Encore une étape': 'Jeszcze jeden krok',
   'Encore {0} étapes': 'Pozostałe kroki: {0}',
   'Me montrer comment': 'Pokaż mi jak',
+  'Je roule en ERG dans {0}':
+      'Jadę w trybie ERG w {0}',
+  '+ et − montent ou baissent l’intensité':
+      '+ i − zwiększają lub zmniejszają intensywność',
+  'À allumer pendant une séance ERG : + et − changeront l’intensité au lieu des vitesses':
+      'Włącz podczas treningu ERG: + i − zmienią intensywność zamiast biegów',
+  'MyWhoosh en ERG (connexion OpenBikeControl) : allume « Je roule en ERG » sur l’écran Rouler, et + et − de la manette changent l’intensité au lieu des vitesses.':
+      'MyWhoosh w trybie ERG (połączenie OpenBikeControl): włącz „Jadę w trybie ERG” na ekranie Jazda, a + i − na kontrolerze zmienią intensywność zamiast biegów.',
   'Vitesses virtuelles ShiftLink': 'Wirtualne biegi ShiftLink',
   'Régler les vitesses': 'Ustaw biegi',
   'Vitesse {0} sur {1}': 'Bieg {0} z {1}',
@@ -1905,4 +1913,10 @@ const Map<String, String> pl = {
   'Tu as déjà utilisé ShiftLink ? Ta sauvegarde est dans Téléchargements/ShiftLink.': 'Używałeś już ShiftLink? Twoja kopia jest w Pobrane/ShiftLink.',
   '{0} réglages, {1} cyclistes, {2} parcours et {3} sorties. Ils remplacent ceux de ce téléphone.': '{0} ustawień, {1} kolarzy, {2} tras i {3} jazd. Zastąpią te z tego telefonu.',
   'À l’instant': 'Przed chwilą',
+  'Pas des actions « Ventilateur + / − »': 'Krok akcji „Wentylator + / −”',
+  'Pile du capteur faible : {0} %': 'Słaba bateria czujnika: {0} %',
+  'Pile du capteur faible': 'Słaba bateria czujnika',
+  'pile {0} %': 'bateria {0} %',
+  'Ventilateur KICKR Headwind : choisis le pas des actions « Ventilateur + / − » (5, 10 ou 25 %) dans l’onglet Appareils.': 'Wentylator KICKR Headwind: wybierz krok akcji „Wentylator + / −” (5, 10 lub 25 %) w karcie Urządzenia.',
+  'Pile des capteurs : la ceinture cardio et les capteurs de cadence et de puissance affichent leur pile, et ShiftLink te prévient quand elle devient faible.': 'Bateria czujników: pas tętna oraz czujniki kadencji i mocy pokazują stan baterii, a ShiftLink ostrzega, gdy jest słaba.',
 };

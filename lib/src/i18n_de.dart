@@ -497,6 +497,14 @@ const Map<String, String> de = {
   'Encore une étape': 'Noch ein Schritt',
   'Encore {0} étapes': 'Noch {0} Schritte',
   'Me montrer comment': 'Zeig mir wie',
+  'Je roule en ERG dans {0}':
+      'Ich fahre in {0} im ERG-Modus',
+  '+ et − montent ou baissent l’intensité':
+      '+ und − erhöhen oder senken die Intensität',
+  'À allumer pendant une séance ERG : + et − changeront l’intensité au lieu des vitesses':
+      'Während eines ERG-Trainings einschalten: + und − ändern dann die Intensität statt der Gänge',
+  'MyWhoosh en ERG (connexion OpenBikeControl) : allume « Je roule en ERG » sur l’écran Rouler, et + et − de la manette changent l’intensité au lieu des vitesses.':
+      'MyWhoosh im ERG-Modus (OpenBikeControl-Verbindung): Schalte „Ich fahre im ERG-Modus“ im Bildschirm „Fahren“ ein, dann ändern + und − am Controller die Intensität statt der Gänge.',
   'Vitesses virtuelles ShiftLink': 'Virtuelle ShiftLink-Gänge',
   'Régler les vitesses': 'Gänge einstellen',
   'Vitesse {0} sur {1}': 'Gang {0} von {1}',
@@ -1901,4 +1909,10 @@ const Map<String, String> de = {
   'Tu as déjà utilisé ShiftLink ? Ta sauvegarde est dans Téléchargements/ShiftLink.': 'Schon ShiftLink benutzt? Deine Sicherung liegt in Downloads/ShiftLink.',
   '{0} réglages, {1} cyclistes, {2} parcours et {3} sorties. Ils remplacent ceux de ce téléphone.': '{0} Einstellungen, {1} Fahrer, {2} Strecken und {3} Fahrten. Sie ersetzen die auf diesem Handy.',
   'À l’instant': 'Gerade eben',
+  'Pas des actions « Ventilateur + / − »': 'Schrittweite der Aktionen „Lüfter + / −“',
+  'Pile du capteur faible : {0} %': 'Sensor-Akku schwach: {0} %',
+  'Pile du capteur faible': 'Sensor-Akku schwach',
+  'pile {0} %': 'Akku {0} %',
+  'Ventilateur KICKR Headwind : choisis le pas des actions « Ventilateur + / − » (5, 10 ou 25 %) dans l’onglet Appareils.': 'KICKR Headwind Lüfter: Wähle im Tab Geräte die Schrittweite der Aktionen „Lüfter + / −“ (5, 10 oder 25 %).',
+  'Pile des capteurs : la ceinture cardio et les capteurs de cadence et de puissance affichent leur pile, et ShiftLink te prévient quand elle devient faible.': 'Sensor-Akkus: Brustgurt, Trittfrequenz- und Leistungssensor zeigen ihren Akku, und ShiftLink warnt dich, wenn er schwach wird.',
 };

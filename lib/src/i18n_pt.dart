@@ -495,6 +495,14 @@ const Map<String, String> pt = {
   'Encore une étape': 'Falta uma etapa',
   'Encore {0} étapes': 'Faltam {0} etapas',
   'Me montrer comment': 'Mostre como',
+  'Je roule en ERG dans {0}':
+      'Estou em ERG no {0}',
+  '+ et − montent ou baissent l’intensité':
+      '+ e − sobem ou descem a intensidade',
+  'À allumer pendant une séance ERG : + et − changeront l’intensité au lieu des vitesses':
+      'Liga durante um treino ERG: + e − mudam a intensidade em vez das mudanças',
+  'MyWhoosh en ERG (connexion OpenBikeControl) : allume « Je roule en ERG » sur l’écran Rouler, et + et − de la manette changent l’intensité au lieu des vitesses.':
+      'MyWhoosh em ERG (ligação OpenBikeControl): liga «Estou em ERG» no ecrã Pedalar e + e − do comando mudam a intensidade em vez das mudanças.',
   'Vitesses virtuelles ShiftLink': 'Marchas virtuais do ShiftLink',
   'Régler les vitesses': 'Ajustar as marchas',
   'ERG : l’appli impose des watts, tes vitesses ne changent pas l’effort.':
@@ -1889,4 +1897,10 @@ const Map<String, String> pt = {
   'Tu as déjà utilisé ShiftLink ? Ta sauvegarde est dans Téléchargements/ShiftLink.': 'Já usaste o ShiftLink? A tua cópia está em Transferências/ShiftLink.',
   '{0} réglages, {1} cyclistes, {2} parcours et {3} sorties. Ils remplacent ceux de ce téléphone.': '{0} definições, {1} ciclistas, {2} percursos e {3} saídas. Substituem os deste telemóvel.',
   'À l’instant': 'Agora mesmo',
+  'Pas des actions « Ventilateur + / − »': 'Passo das ações «Ventilador + / −»',
+  'Pile du capteur faible : {0} %': 'Bateria do sensor fraca: {0} %',
+  'Pile du capteur faible': 'Bateria do sensor fraca',
+  'pile {0} %': 'bateria {0} %',
+  'Ventilateur KICKR Headwind : choisis le pas des actions « Ventilateur + / − » (5, 10 ou 25 %) dans l’onglet Appareils.': 'Ventilador KICKR Headwind: escolha o passo das ações «Ventilador + / −» (5, 10 ou 25 %) na aba Aparelhos.',
+  'Pile des capteurs : la ceinture cardio et les capteurs de cadence et de puissance affichent leur pile, et ShiftLink te prévient quand elle devient faible.': 'Bateria dos sensores: a cinta cardíaca e os sensores de cadência e potência mostram a bateria, e o ShiftLink avisa quando ela fica fraca.',
 };

@@ -78,11 +78,7 @@ enum TargetApp {
   rouvy('Rouvy', 'Vitesses virtuelles de Rouvy, ShiftLink sert de clavier Bluetooth', Transport.keyboard, 'rouvy'),
   tpv('TrainingPeaks Virtual', 'ShiftLink sert de clavier Bluetooth', Transport.keyboard, 'tpv'),
   biketerra('Biketerra', 'ShiftLink sert de clavier Bluetooth', Transport.keyboard, 'biketerra'),
-  biketerraObc(
-    'Biketerra',
-    'Vitesses virtuelles de Biketerra, connexion OpenBikeControl en Bluetooth',
-    Transport.obc,
-  ),
+  biketerraObc('Biketerra', 'Vitesses virtuelles de Biketerra, connexion OpenBikeControl en Bluetooth', Transport.obc),
   trainerroad(
     'TrainerRoad',
     'ShiftLink pilote ton trainer : en ERG tes boutons changent les watts, sinon tes vitesses virtuelles',
@@ -95,7 +91,11 @@ enum TargetApp {
     Transport.obc,
   ),
   rampida('Rampida', 'Vitesses virtuelles de Rampida, connexion OpenBikeControl', Transport.obc),
-  everycol('Everycol', 'Monde virtuel dans Chrome ou Edge sur ordinateur, connexion OpenBikeControl en Bluetooth', Transport.obc),
+  everycol(
+    'Everycol',
+    'Monde virtuel dans Chrome ou Edge sur ordinateur, connexion OpenBikeControl en Bluetooth',
+    Transport.obc,
+  ),
   obc(
     'Appli OpenBikeControl',
     'Grimpa, icTrainer, Auuki, Ride Cave, Velotoss… en Wi-Fi ou en Bluetooth',
@@ -246,6 +246,18 @@ class AppState extends ChangeNotifier {
     _fanWatts.clear();
     notifyListeners();
     if (m.hasRamp) _driveFan();
+  }
+
+  /// Pas des actions « Ventilateur + / − » (5, 10 ou 25 %).
+  int get fanStep {
+    final v = prefs?.getInt('fanStep');
+    return Headwind.buttonSteps.contains(v) ? v! : 25;
+  }
+
+  Future<void> setFanStep(int percent) async {
+    if (!Headwind.buttonSteps.contains(percent)) return;
+    await prefs?.setInt('fanStep', percent);
+    notifyListeners();
   }
 
   Future<void> useFan(SensorCandidate c) async {
@@ -581,6 +593,29 @@ class AppState extends ChangeNotifier {
       await HomeWidget.saveWidgetData('weeklyRides', rides);
       await HomeWidget.updateWidget(name: 'WeeklyWidget', androidName: 'WeeklyWidget');
     } catch (_) {}
+  }
+
+  /// Prévient quand la pile d'un capteur (ceinture cardio, cadence, puissance) devient faible.
+  void _watchSensorBattery(String kind, ValueNotifier<int?> battery, ValueNotifier<String?> name) {
+    battery.addListener(() {
+      final level = battery.value;
+      final label = name.value;
+      if (level == null || label == null) return;
+      final t = _batteryWatch.check('$kind:$label', level);
+      if (t == null) return;
+      log('Pile faible : $label ($level %)');
+      batteryAlert.value = BatteryAlert(label, level);
+      _say(tr('Pile du capteur faible : {0} %', [level]));
+      if (!demo && Platform.isAndroid) {
+        unawaited(
+          FlutterForegroundTask.updateService(
+            notificationTitle: tr('Pile du capteur faible'),
+            notificationText: tr('{0} : {1} %. Pense à la changer ou à la recharger.', [label, level]),
+            notificationButtons: _notificationButtons,
+          ),
+        );
+      }
+    });
   }
 
   /// Suit la pile et la connexion de chaque nouvelle manette.
@@ -963,7 +998,10 @@ class AppState extends ChangeNotifier {
       final ok = await _health.saveRide(samples, ride.distance.value);
       log(ok ? 'Sortie envoyée à Health Connect' : 'Health Connect : envoi impossible');
     }
-    final auto = [for (final t in SendTarget.values) if (targetAuto(t)) t];
+    final auto = [
+      for (final t in SendTarget.values)
+        if (targetAuto(t)) t,
+    ];
     lastAutoSend.value = auto.isEmpty ? null : tr('Envoi sur {0}…', [auto.map((t) => t.label).join(', ')]);
     if (auto.isNotEmpty) unawaited(_autoSend(file, auto));
     unawaited(refreshWeeklyWidget());
@@ -1043,6 +1081,23 @@ class AppState extends ChangeNotifier {
 
   bool get onboarded => prefs?.getBool('onboarded') ?? false;
   bool get invert => prefs?.getBool('invert') ?? false;
+
+  /// MyWhoosh (ou une autre appli OpenBikeControl) roule en ERG : elle ne le dit pas à
+  /// ShiftLink, alors c'est un interrupteur de l'écran Rouler. Allumé, + et − envoient
+  /// « Intensité + / − » au lieu d'une vitesse. Éteint à chaque lancement.
+  final ValueNotifier<bool> appErg = ValueNotifier(false);
+  bool get canAppErg => target.transport == Transport.link || target.transport == Transport.obc;
+
+  void setAppErg(bool on) {
+    appErg.value = on;
+    log(
+      on
+          ? 'ERG dans ${target.label} : + et − changent l’intensité'
+          : 'SIM dans ${target.label} : + et − changent les vitesses',
+    );
+    notifyListeners();
+  }
+
   set invert(bool v) {
     prefs?.setBool('invert', v);
     notifyListeners();
@@ -1213,7 +1268,10 @@ class AppState extends ChangeNotifier {
   Future<void> toggleHudField(String f) async {
     final list = [...hudFields];
     list.contains(f) ? list.remove(f) : list.add(f);
-    await prefs?.setStringList('hudFields', [for (final c in hudFieldChoices) if (list.contains(c)) c]);
+    await prefs?.setStringList('hudFields', [
+      for (final c in hudFieldChoices)
+        if (list.contains(c)) c,
+    ]);
     _hudShown = '';
     _updateHud();
     notifyListeners();
@@ -1629,7 +1687,8 @@ class AppState extends ChangeNotifier {
       final dir = Directory('${(await getApplicationDocumentsDirectory()).path}/garmin');
       await dir.create(recursive: true);
       final stamp = DateTime.now().toIso8601String().replaceAll(RegExp(r'[^0-9]'), '').substring(0, 14);
-      await File('${dir.path}/${name.replaceAll(RegExp(r'\.fit$', caseSensitive: false), '')}_$stamp.fit').writeAsBytes(fixed.bytes);
+      await File('${dir.path}/${name.replaceAll(RegExp(r'\.fit$', caseSensitive: false), '')}_$stamp.fit')
+          .writeAsBytes(fixed.bytes);
     } catch (_) {}
     var t = await _freshGarminTokens();
     try {
@@ -1659,7 +1718,10 @@ class AppState extends ChangeNotifier {
     if (v) unawaited(syncMyWhoosh());
   }
 
-  List<SendTarget> get connectedTargets => [for (final t in SendTarget.values) if (targetConnected(t)) t];
+  List<SendTarget> get connectedTargets => [
+    for (final t in SendTarget.values)
+      if (targetConnected(t)) t,
+  ];
 
   /// Répare le .fit (moyennes, température) puis l'envoie vers [t].
   Future<SendStatus> sendFitTo(SendTarget t, Uint8List raw, String name) async {
@@ -1717,8 +1779,10 @@ class AppState extends ChangeNotifier {
   Set<String> _myWhooshSentTo(SendTarget t) => (prefs?.getStringList(_sentKey(t)) ?? const []).toSet();
 
   /// Les applis où cette sortie MyWhoosh est déjà partie.
-  List<SendTarget> myWhooshSentTo(MyWhooshActivity a) =>
-      [for (final t in SendTarget.values) if (_myWhooshSentTo(t).contains(a.id)) t];
+  List<SendTarget> myWhooshSentTo(MyWhooshActivity a) => [
+    for (final t in SendTarget.values)
+      if (_myWhooshSentTo(t).contains(a.id)) t,
+  ];
 
   Future<void> connectMyWhoosh(String email, String password) async {
     var device = prefs?.getString('mywhooshDevice');
@@ -1795,7 +1859,10 @@ class AppState extends ChangeNotifier {
   Future<int> syncMyWhoosh({bool force = false}) async {
     if (demo || !myWhooshConnected || _myWhooshSyncing) return 0;
     if (!force && !myWhooshAuto) return 0;
-    final targets = [for (final t in SendTarget.values) if (targetAuto(t)) t];
+    final targets = [
+      for (final t in SendTarget.values)
+        if (targetAuto(t)) t,
+    ];
     if (targets.isEmpty) return 0;
     final last = _lastMyWhooshSync;
     if (!force && last != null && DateTime.now().difference(last).inMinutes < 10) return 0;
@@ -2147,6 +2214,9 @@ class AppState extends ChangeNotifier {
     _loadLearned();
     proxy.data.addListener(_driveFan);
     heartRate.bpm.addListener(_driveFan);
+    _watchSensorBattery('hr', heartRate.battery, heartRate.name);
+    _watchSensorBattery('cadence', cadenceSensor.battery, cadenceSensor.name);
+    _watchSensorBattery('power', powerSensor.battery, powerSensor.name);
     controllers.controllers.addListener(() {
       if (controllers.controllers.value.any((c) => c.driver is EliteRizerDriver)) _ensureInclineTimer();
     });
@@ -2457,7 +2527,7 @@ class AppState extends ChangeNotifier {
         return false;
       }
       if (fanMode != FanMode.manual) unawaited(setFanMode(FanMode.manual));
-      unawaited(fan.step(a == ShiftAction.fanUp ? 1 : -1));
+      unawaited(fan.step(a == ShiftAction.fanUp ? 1 : -1, fanStep));
       return true;
     }
     if (a == ShiftAction.shiftUp || a == ShiftAction.shiftDown) {
@@ -2610,7 +2680,11 @@ class AppState extends ChangeNotifier {
     final ok = proxy.togglePowerLock();
     _feedback(ok);
     if (!ok) {
-      log(proxy.active ? 'Power Lock : pédale d’abord, ou l’appli impose déjà des watts' : 'Power Lock : trainer non connecté');
+      log(
+        proxy.active
+            ? 'Power Lock : pédale d’abord, ou l’appli impose déjà des watts'
+            : 'Power Lock : trainer non connecté',
+      );
       // Avant, le refus ne se voyait que dans le journal : le bouton semblait ne pas marcher.
       onNotice?.call(_powerLockRefusal());
     } else if (voice && !demo) {
@@ -2741,6 +2815,16 @@ class AppState extends ChangeNotifier {
       lastDelta = delta;
       lastShiftAt = DateTime.now();
       if (voice && ok && !demo) _say(tr('{0} watts', [proxy.ergTarget]));
+      notifyListeners();
+      return;
+    }
+    // ERG dans MyWhoosh (interrupteur de l'écran Rouler) : intensité au lieu des vitesses.
+    if (appErg.value && canAppErg) {
+      final ok = perform(delta > 0 ? ShiftAction.ergUp : ShiftAction.ergDown);
+      _feedback(ok);
+      shifts++;
+      lastDelta = delta;
+      lastShiftAt = DateTime.now();
       notifyListeners();
       return;
     }
@@ -2876,6 +2960,9 @@ class AppState extends ChangeNotifier {
     cadenceSensor.cadence,
     powerSensor.state,
     powerSensor.power,
+    heartRate.battery,
+    cadenceSensor.battery,
+    powerSensor.battery,
     controllers.asleep,
     proxy.staircase,
     proxy.workout,

@@ -426,6 +426,14 @@ const Map<String, String> zh = {
   'Encore une étape': '还差一步',
   'Encore {0} étapes': '还差 {0} 步',
   'Me montrer comment': '教我怎么做',
+  'Je roule en ERG dans {0}':
+      '我正在 {0} 中使用 ERG',
+  '+ et − montent ou baissent l’intensité':
+      '+ 和 − 提高或降低强度',
+  'À allumer pendant une séance ERG : + et − changeront l’intensité au lieu des vitesses':
+      '在 ERG 训练时打开：+ 和 − 将改变强度而不是档位',
+  'MyWhoosh en ERG (connexion OpenBikeControl) : allume « Je roule en ERG » sur l’écran Rouler, et + et − de la manette changent l’intensité au lieu des vitesses.':
+      'MyWhoosh 处于 ERG（OpenBikeControl 连接）：在“骑行”页面打开“我正在使用 ERG”，控制器的 + 和 − 就会改变强度而不是档位。',
   'Vitesses virtuelles ShiftLink': 'ShiftLink 虚拟变速',
   'Régler les vitesses': '设置档位',
   'ERG : l’appli impose des watts, tes vitesses ne changent pas l’effort.': 'ERG：应用设定瓦数，你的档位不会改变用力。',
@@ -1626,4 +1634,10 @@ const Map<String, String> zh = {
   'Tu as déjà utilisé ShiftLink ? Ta sauvegarde est dans Téléchargements/ShiftLink.': '以前用过 ShiftLink？你的备份在 下载/ShiftLink。',
   '{0} réglages, {1} cyclistes, {2} parcours et {3} sorties. Ils remplacent ceux de ce téléphone.': '{0} 项设置、{1} 位骑手、{2} 条路线和 {3} 次骑行。它们将替换此手机上的数据。',
   'À l’instant': '刚刚',
+  'Pas des actions « Ventilateur + / − »': '“风扇 + / −”操作的步长',
+  'Pile du capteur faible : {0} %': '传感器电量低：{0} %',
+  'Pile du capteur faible': '传感器电量低',
+  'pile {0} %': '电量 {0} %',
+  'Ventilateur KICKR Headwind : choisis le pas des actions « Ventilateur + / − » (5, 10 ou 25 %) dans l’onglet Appareils.': 'KICKR Headwind 风扇：在“设备”页选择“风扇 + / −”操作的步长（5、10 或 25 %）。',
+  'Pile des capteurs : la ceinture cardio et les capteurs de cadence et de puissance affichent leur pile, et ShiftLink te prévient quand elle devient faible.': '传感器电量：心率带、踏频和功率传感器会显示电量，电量低时 ShiftLink 会提醒你。',
 };
